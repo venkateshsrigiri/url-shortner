@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SNIP — URL Shortener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+  <canvas id="grid-canvas"></canvas>
+  <div class="scan-line"></div>
+
+  <div class="page">
+
+    <header class="header">
+      <div class="logo">
+        <div class="logo-glyph">
+          <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
+            <path d="M2 11H20M11 2L20 11L11 20" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="4" cy="11" r="2.5" fill="var(--cyan)" opacity="0.7"/>
+          </svg>
+        </div>
+        <span class="logo-text">SNIP</span>
+        <span class="logo-version">v2.0</span>
+      </div>
+      <div class="header-right">
+        <div class="status-dot"></div>
+        <span class="status-label">SYSTEM ONLINE</span>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <div class="hero-block">
+        <div class="eyebrow"><span class="eyebrow-bar"></span>LINK COMPRESSION ENGINE<span class="eyebrow-bar"></span></div>
+        <h1 class="hero-title">Shorten.<br/><span class="accent">Track.</span><br/>Deploy.</h1>
+        <p class="hero-sub">Transform bloated URLs into precision short-links.<br>Zero friction. Full control.</p>
+      </div>
+
+      <div class="terminal-card" id="mainCard">
+
+        <div class="card-header">
+          <div class="traffic-lights">
+            <span class="tl tl-red"></span>
+            <span class="tl tl-yellow"></span>
+            <span class="tl tl-green"></span>
+          </div>
+          <span class="card-title">// shorten.exe</span>
+          <span class="card-badge">READY</span>
+        </div>
+
+        <div class="card-body">
+          <div class="field-group">
+            <label class="field-label" for="urlInput">
+              <span class="label-prefix">&gt;_</span> TARGET URL
+            </label>
+            <div class="input-wrap">
+              <input id="urlInput" type="text"
+                placeholder="https://your-extremely-long-url.com/path/to/resource"
+                autocomplete="off" spellcheck="false"/>
+              <div class="input-glow"></div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="expiryInput">
+              <span class="label-prefix">&gt;_</span> TTL (MINUTES)
+              <span class="optional-tag">OPTIONAL</span>
+            </label>
+            <div class="expiry-row">
+              <div class="input-wrap small">
+                <input id="expiryInput" type="number" min="1" placeholder="10080"/>
+                <div class="input-glow"></div>
+              </div>
+              <div class="preset-pills">
+                <button class="preset" data-mins="60">1H</button>
+                <button class="preset" data-mins="1440">1D</button>
+                <button class="preset" data-mins="10080">1W</button>
+                <button class="preset" data-mins="43200">30D</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="errorBox" class="error-box hidden">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="errorMsg"></span>
+          </div>
+
+          <button id="shortenBtn" class="shorten-btn">
+            <span class="btn-content">
+              <span class="btn-label">EXECUTE SHORTEN</span>
+              <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+            <span class="btn-loader hidden">
+              <span class="loader-ring"></span>
+              <span>PROCESSING...</span>
+            </span>
+            <div class="btn-shine"></div>
+          </button>
+        </div>
+
+        <div id="resultBox" class="result-panel hidden">
+          <div class="result-header">
+            <div class="result-status">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              LINK GENERATED
+            </div>
+            <span id="expiryLabel" class="expiry-chip"></span>
+          </div>
+
+          <div class="result-link-row">
+            <div class="result-link-display">
+              <span class="link-arrow">&#8594;</span>
+              <a id="shortUrlLink" href="#" target="_blank" rel="noopener" class="short-url"></a>
+            </div>
+            <div class="link-actions">
+              <button id="copyBtn" class="action-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="copyLabel">COPY</span>
+              </button>
+              <a id="visitBtn" href="#" target="_blank" rel="noopener" class="action-btn visit">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                OPEN
+              </a>
+            </div>
+          </div>
+
+          <div class="result-meta-grid">
+            <div class="meta-cell">
+              <span class="meta-key">ORIGINAL</span>
+              <span id="originalUrlText" class="meta-val truncate"></span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-key">EXPIRES</span>
+              <span id="expiresAtText" class="meta-val"></span>
+            </div>
+          </div>
+
+          <button class="reset-btn" id="newLinkBtn">+ NEW LINK</button>
+        </div>
+
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric">
+          <span class="metric-val">&#8734;</span>
+          <span class="metric-key">LINKS</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric">
+          <span class="metric-val">&lt;1ms</span>
+          <span class="metric-key">REDIRECT</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric">
+          <span class="metric-val">100%</span>
+          <span class="metric-key">FREE</span>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      <span class="footer-code">SYS :: SNIP-ENGINE :: SPRING-BOOT + POSTGRESQL</span>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
